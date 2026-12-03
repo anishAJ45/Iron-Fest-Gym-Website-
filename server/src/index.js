@@ -9,20 +9,31 @@ const memberRoutes = require("./routes/members.routes");
 const trainerRoutes = require("./routes/trainers.routes");
 const workoutRoutes = require("./routes/workouts.routes");
 const planRoutes = require("./routes/plans.routes");
-const paymentRoutes = require("./routes/payments.routes");
 const enquiriesRoutes = require("./routes/enquiries.routes");
-const { handleWebhook } = require("./controllers/payments.controller");
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+const allowedOrigins = [
+  ...(process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(",") : []),
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",") : []),
+  "https://iron-fest-gym-website.vercel.app",
+]
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
-// IMPORTANT: the Razorpay webhook needs the raw request body to verify the
-// signature, so it must be wired up BEFORE express.json() with express.raw().
-app.post(
-  "/api/payments/webhook",
-  express.raw({ type: "application/json" }),
-  handleWebhook
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow server-to-server requests (health checks, curl) with no Origin header
+      if (!origin) return callback(null, true);
+      const normalizedOrigin = origin.replace(/\/+$/, "");
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
+    credentials: true,
+  })
 );
 
 app.use(express.json());
@@ -35,9 +46,6 @@ app.use("/api/trainers", trainerRoutes);
 app.use("/api/workouts", workoutRoutes);
 app.use("/api/plans", planRoutes);
 app.use("/api/enquiries", enquiriesRoutes);
-// createOrder lives on this router too; webhook above is handled separately
-// to keep its raw-body middleware isolated.
-app.use("/api/payments", paymentRoutes);
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 
