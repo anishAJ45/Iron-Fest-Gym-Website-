@@ -1,0 +1,187 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Brand Color Variables ── */
+:root {
+  --bg-base:    #101010;   /* Deep Crimson */
+  --bg-card:    #2A2A2A;   /* Rich Crimson */
+  --accent:     #E8A020;   /* Soft Vermilion */
+  --accent-pale:#F5D080;   /* Pale Orange */
+  --text-light: #FFF8E8;   /* Icy Orange */
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-light);
+    overflow-x: hidden;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar       { width: 6px; }
+  ::-webkit-scrollbar-track { background: #101010; }
+  ::-webkit-scrollbar-thumb { background: #3D3D3D; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #E8A020; }
+
+  /* Autofill */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #2A2A2A inset !important;
+    -webkit-text-fill-color: #FFF8E8 !important;
+    caret-color: #FFF8E8 !important;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: "Bebas Neue", Impact, sans-serif;
+  }
+
+  /* Testimonial scroll marquee */
+  .testimonial-track {
+    display: flex;
+    animation: scrollLeft 42s linear infinite;
+    width: max-content;
+  }
+  .testimonial-track:hover { animation-play-state: paused; }
+
+  @keyframes scrollLeft {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Gradient text — amber */
+  .gradient-text-amber {
+    background: linear-gradient(135deg, #E8A020 0%, #F5D080 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Legacy alias — components still use gradient-text-lime */
+  .gradient-text-lime {
+    background: linear-gradient(135deg, #E8A020 0%, #F5D080 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-text-white {
+    background: linear-gradient(180deg, #FFF8E8 0%, #c4b89a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Card depth */
+  .card-depth {
+    background: #2A2A2A;
+    border: 1px solid #3D3D3D;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.03);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card-depth:hover {
+    transform: translateY(-4px);
+    border-color: rgba(232,160,32,0.4);
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.7),
+                0 0 24px -6px rgba(232,160,32,0.15);
+  }
+
+  /* Scroll reveal */
+  .butter-reveal {
+    opacity: 0;
+    transform: translateY(32px) scale(0.985);
+    filter: blur(4px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform, filter;
+  }
+  .butter-reveal-left {
+    opacity: 0;
+    transform: translateX(-36px);
+    filter: blur(4px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform, filter;
+  }
+  .butter-reveal-right {
+    opacity: 0;
+    transform: translateX(36px);
+    filter: blur(4px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform, filter;
+  }
+  .butter-reveal.is-visible,
+  .butter-reveal-left.is-visible,
+  .butter-reveal-right.is-visible {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+    filter: blur(0px);
+  }
+
+  /* Stagger delays */
+  .delay-100 { transition-delay: 100ms; }
+  .delay-200 { transition-delay: 200ms; }
+  .delay-300 { transition-delay: 300ms; }
+  .delay-400 { transition-delay: 400ms; }
+  .delay-500 { transition-delay: 500ms; }
+
+  /* ── Amber accent helpers ── */
+  .amber-border        { border-color: #E8A020 !important; }
+  .amber-border-subtle { border-color: rgba(232,160,32,0.3) !important; }
+  .amber-text          { color: #E8A020 !important; }
+  .amber-bg            { background-color: #E8A020 !important; }
+  .amber-bg-subtle     { background-color: rgba(232,160,32,0.12) !important; }
+  .amber-glow          { box-shadow: 0 0 30px rgba(232,160,32,0.15) !important; }
+
+  /* Legacy lime helpers — mapped to amber */
+  .lime-border        { border-color: #E8A020 !important; }
+  .lime-border-subtle { border-color: rgba(232,160,32,0.3) !important; }
+  .lime-text          { color: #E8A020 !important; }
+  .lime-bg            { background-color: #E8A020 !important; }
+  .lime-bg-subtle     { background-color: rgba(232,160,32,0.12) !important; }
+  .lime-glow          { box-shadow: 0 0 30px rgba(232,160,32,0.15) !important; }
+  .lime-glow-strong   { box-shadow: 0 0 40px rgba(232,160,32,0.25) !important; }
+
+  /* Gym card */
+  .gym-card {
+    background: #2A2A2A;
+    border: 1px solid rgba(232,160,32,0.3);
+    border-radius: 0.75rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .gym-card:hover {
+    border-color: #E8A020;
+    box-shadow: 0 0 20px rgba(232,160,32,0.12);
+  }
+
+  /* Accent divider */
+  .lime-line {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #E8A020, transparent);
+    border: none;
+  }
+}
