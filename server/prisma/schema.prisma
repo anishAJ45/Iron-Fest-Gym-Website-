@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Website accounts for USER, OWNER, and ADMIN roles.
+// New Owners register with approvalStatus = PENDING and require ADMIN approval.
+model User {
+  id                 String         @id @default(uuid())
+  name               String
+  username           String?        @unique
+  email              String         @unique
+  phone              String?
+  gymName            String?
+  notes              String?
+  passwordHash       String
+  role               Role           @default(USER)
+  approvalStatus     ApprovalStatus @default(NOT_REQUIRED)
+  rejectionReason    String?
+  isActive           Boolean        @default(true)
+  mustChangePassword Boolean        @default(false)
+  reviewedAt         DateTime?
+  reviewedBy         String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @default(now()) @updatedAt
+}
+
+enum Role {
+  USER
+  VISITOR // legacy alias for existing user rows
+  OWNER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ApprovalStatus {
+  NOT_REQUIRED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Gym members, created ONLY by the owner through the admission form.
+// No login credentials here on purpose - members don't self-register.
+model Member {
+  id        String       @id @default(uuid())
+  name      String
+  phone     String
+  email     String?
+  joinDate  DateTime     @default(now())
+  status    MemberStatus @default(ACTIVE)
+  planId    String
+  plan      Plan         @relation(fields: [planId], references: [id])
+  payments  Payment[]
+  createdAt DateTime     @default(now())
+}
+
+enum MemberStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+model Plan {
+  id           String   @id @default(uuid())
+  name         String   // e.g. "Monthly", "Quarterly", "Annual"
+  price        Int      // store in smallest currency unit (paise)
+  annualPrice  Int?     // optional annual price in paise
+  durationDays Int
+  features     String[] @default([])
+  isActive     Boolean  @default(true)
+  members      Member[]
+}
+
+model Trainer {
+  id        String    @id @default(uuid())
+  name      String
+  specialty String
+  bio       String?
+  photoUrl  String?
+  workouts  Workout[]
+}
+
+model Workout {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  timing      String   // simple text for now e.g. "Mon-Fri 6AM-8AM"
+  trainerId   String?
+  trainer     Trainer? @relation(fields: [trainerId], references: [id])
+}
+
+model Payment {
+  id               String        @id @default(uuid())
+  memberId         String
+  member           Member        @relation(fields: [memberId], references: [id])
+  amount           Int           // paise
+  status           PaymentStatus @default(PENDING)
+  gatewayOrderId   String?
+  gatewayPaymentId String?
+  dueDate          DateTime
+  paidAt           DateTime?
+  createdAt        DateTime      @default(now())
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  OVERDUE
+}
+
+model Enquiry {
+  id            String        @id @default(uuid())
+  name          String
+  email         String
+  phone         String?
+  subject       String?
+  message       String
+  status        EnquiryStatus @default(NEW)
+  internalNotes String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @default(now()) @updatedAt
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  FOLLOW_UP
+  CONVERTED
+  CLOSED
+}
