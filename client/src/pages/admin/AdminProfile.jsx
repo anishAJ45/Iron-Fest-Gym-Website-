@@ -1,9 +1,8 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import { Eye, EyeOff, User, Mail, Phone, Calendar, Shield } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const A = "#E8A020";
 const CARD_BG = "#181818";
 const BORDER = "#2A2A2A";
@@ -31,10 +30,10 @@ export default function AdminProfile() {
     }
     setLoading(true);
     try {
-      await axios.patch(`${API}/api/auth/change-password`, {
+      await api.patch("/auth/change-password", {
         currentPassword: form.currentPassword,
         newPassword: form.newPassword,
-      }, { withCredentials: true });
+      });
       setSuccess("Password changed successfully!");
       setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       // Clear mustChangePassword flag in local state

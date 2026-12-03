@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../../api/axios";
 import {
   Users, UserCheck, UserX, CreditCard, MessageSquare, TrendingUp,
   ArrowRight, Calendar, Phone,
@@ -9,7 +9,6 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const A = "#E8A020";
 const CARD_BG = "#181818";
 const BORDER = "#2A2A2A";
@@ -56,7 +55,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios.get(`${API}/api/admin/stats`, { withCredentials: true })
+    api.get("/admin/stats")
       .then((r) => setData(r.data))
       .catch((e) => setError(e.response?.data?.error || "Failed to load dashboard data"))
       .finally(() => setLoading(false));

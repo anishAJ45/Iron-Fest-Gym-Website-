@@ -1,7 +1,19 @@
 import axios from "axios";
 
+function resolveApiBaseUrl() {
+  const raw = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+  if (!raw) {
+    if (import.meta.env.DEV) {
+      return "http://localhost:5000/api";
+    }
+    console.error("Missing VITE_API_URL environment variable in production.");
+    return "/api";
+  }
+  return raw.endsWith("/api") ? raw : `${raw}/api`;
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: resolveApiBaseUrl(),
 });
 
 // Attach the access token to every request.

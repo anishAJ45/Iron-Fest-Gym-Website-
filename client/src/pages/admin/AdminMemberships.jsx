@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
-import axios from "axios";
+import api from "../../api/axios";
 import { Plus, Edit2, Trash2, PowerOff, Power, Search, X, ChevronDown, ChevronUp } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const A = "#E8A020";
 const CARD_BG = "#181818";
 const BORDER = "#2A2A2A";
@@ -38,9 +37,9 @@ function PlanModal({ plan, onClose, onSaved }) {
         features: form.features.split("\n").map((f) => f.trim()).filter(Boolean),
       };
       if (editing) {
-        await axios.patch(`${API}/api/admin/plans/${plan.id}`, payload, { withCredentials: true });
+        await api.patch(`/admin/plans/${plan.id}`, payload);
       } else {
-        await axios.post(`${API}/api/admin/plans`, payload, { withCredentials: true });
+        await api.post("/admin/plans", payload);
       }
       onSaved();
       onClose();
@@ -134,7 +133,7 @@ export default function AdminMemberships() {
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
 
   const fetchPlans = useCallback(() => {
-    axios.get(`${API}/api/admin/plans`, { withCredentials: true })
+    api.get("/admin/plans")
       .then((r) => setPlans(r.data.plans))
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -142,9 +141,8 @@ export default function AdminMemberships() {
 
   const fetchMembers = useCallback(() => {
     setMembersLoading(true);
-    axios.get(`${API}/api/admin/members`, {
+    api.get("/admin/members", {
       params: { status: memberStatus !== "ALL" ? memberStatus : undefined, search: memberSearch || undefined, page: memberPage, limit },
-      withCredentials: true,
     })
       .then((r) => { setMembers(r.data.members); setMembersTotal(r.data.total); })
       .catch(() => {})
@@ -160,7 +158,7 @@ export default function AdminMemberships() {
       onConfirm: async () => {
         setConfirmLoading(true);
         try {
-          await axios.patch(`${API}/api/admin/plans/${plan.id}/toggle-active`, { isActive: !plan.isActive }, { withCredentials: true });
+          await api.patch(`/admin/plans/${plan.id}/toggle-active`, { isActive: !plan.isActive });
           showToast(`Plan ${!plan.isActive ? "activated" : "deactivated"}`);
           fetchPlans();
         } catch (e) { showToast(e.response?.data?.error || "Failed"); }
@@ -176,7 +174,7 @@ export default function AdminMemberships() {
       onConfirm: async () => {
         setConfirmLoading(true);
         try {
-          await axios.delete(`${API}/api/admin/plans/${plan.id}`, { withCredentials: true });
+          await api.delete(`/admin/plans/${plan.id}`);
           showToast("Plan deleted");
           fetchPlans();
         } catch (e) { showToast(e.response?.data?.error || "Failed"); }

@@ -1,10 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import { Plus, PowerOff, Power, Trash2, X, Shield, User, ArrowRight } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const A = "#E8A020";
 const CARD_BG = "#181818";
 const BORDER = "#2A2A2A";
@@ -36,7 +35,7 @@ function InviteModal({ onClose, onInvited }) {
     setError("");
     setLoading(true);
     try {
-      await axios.post(`${API}/api/admin/admins/invite`, form, { withCredentials: true });
+      await api.post("/admin/admins/invite", form);
       onInvited();
       onClose();
     } catch (err) {
@@ -99,8 +98,8 @@ export default function AdminStaff() {
 
   const fetchData = useCallback(() => {
     Promise.all([
-      axios.get(`${API}/api/admin/owners?status=ALL`, { withCredentials: true }),
-      axios.get(`${API}/api/admin/admins`, { withCredentials: true }),
+      api.get("/admin/owners?status=ALL"),
+      api.get("/admin/admins"),
     ])
       .then(([ownerRes, adminRes]) => {
         setOwners(ownerRes.data.owners || []);
@@ -118,7 +117,7 @@ export default function AdminStaff() {
       onConfirm: async () => {
         setConfirmLoading(true);
         try {
-          await axios.patch(`${API}/api/admin/admins/${admin.id}/toggle-active`, { isActive: !admin.isActive }, { withCredentials: true });
+          await api.patch(`/admin/admins/${admin.id}/toggle-active`, { isActive: !admin.isActive });
           showToast(`Admin ${!admin.isActive ? "activated" : "deactivated"}`);
           fetchData();
         } catch (e) { showToast(e.response?.data?.error || "Failed"); }
@@ -134,7 +133,7 @@ export default function AdminStaff() {
       onConfirm: async () => {
         setConfirmLoading(true);
         try {
-          await axios.delete(`${API}/api/admin/admins/${admin.id}`, { withCredentials: true });
+          await api.delete(`/admin/admins/${admin.id}`);
           showToast("Admin deleted");
           fetchData();
         } catch (e) { showToast(e.response?.data?.error || "Failed"); }

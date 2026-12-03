@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
-import axios from "axios";
+import api from "../../api/axios";
 import { Search, UserCheck, UserX, Eye, X, Phone, Mail, Calendar } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const A = "#E8A020";
 const CARD_BG = "#181818";
 const BORDER = "#2A2A2A";
@@ -61,9 +60,8 @@ export default function AdminUsers() {
 
   const fetchUsers = useCallback(() => {
     setLoading(true);
-    axios.get(`${API}/api/admin/users`, {
+    api.get("/admin/users", {
       params: { search, status: status === "all" ? undefined : status, page, limit },
-      withCredentials: true,
     })
       .then((r) => { setUsers(r.data.users); setTotal(r.data.total); })
       .catch(() => {})
@@ -76,7 +74,7 @@ export default function AdminUsers() {
     setViewLoading(true);
     setViewUser({ _loading: true });
     try {
-      const r = await axios.get(`${API}/api/admin/users/${id}`, { withCredentials: true });
+      const r = await api.get(`/admin/users/${id}`);
       setViewUser(r.data);
     } catch { setViewUser(null); }
     setViewLoading(false);
@@ -86,7 +84,7 @@ export default function AdminUsers() {
     if (!confirm) return;
     setConfirmLoading(true);
     try {
-      await axios.patch(`${API}/api/admin/users/${confirm.userId}/toggle-active`, { isActive: !confirm.isActive }, { withCredentials: true });
+      await api.patch(`/admin/users/${confirm.userId}/toggle-active`, { isActive: !confirm.isActive });
       showToast(`User ${!confirm.isActive ? "activated" : "deactivated"} successfully`);
       fetchUsers();
       if (viewUser?.user?.id === confirm.userId) {

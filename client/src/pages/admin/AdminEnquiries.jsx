@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
-import axios from "axios";
+import api from "../../api/axios";
 import { Search, X, ChevronDown } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const A = "#E8A020";
 const CARD_BG = "#181818";
 const BORDER = "#2A2A2A";
@@ -35,7 +34,7 @@ function EnquiryModal({ enquiry, onClose, onUpdated }) {
   async function saveStatus() {
     setSaving(true);
     try {
-      await axios.patch(`${API}/api/admin/enquiries/${enquiry.id}/status`, { status }, { withCredentials: true });
+      await api.patch(`/admin/enquiries/${enquiry.id}/status`, { status });
       showToast("Status updated");
       onUpdated();
     } catch { showToast("Failed"); }
@@ -45,7 +44,7 @@ function EnquiryModal({ enquiry, onClose, onUpdated }) {
   async function saveNotes() {
     setSaving(true);
     try {
-      await axios.patch(`${API}/api/admin/enquiries/${enquiry.id}/notes`, { internalNotes: notes }, { withCredentials: true });
+      await api.patch(`/admin/enquiries/${enquiry.id}/notes`, { internalNotes: notes });
       showToast("Notes saved");
       onUpdated();
     } catch { showToast("Failed"); }
@@ -145,9 +144,8 @@ export default function AdminEnquiries() {
 
   const fetchEnquiries = useCallback(() => {
     setLoading(true);
-    axios.get(`${API}/api/admin/enquiries`, {
+    api.get("/admin/enquiries", {
       params: { search: search || undefined, status: status !== "ALL" ? status : undefined, page, limit },
-      withCredentials: true,
     })
       .then((r) => { setEnquiries(r.data.enquiries); setTotal(r.data.total); })
       .catch(() => {})
@@ -158,7 +156,7 @@ export default function AdminEnquiries() {
 
   async function openEnquiry(id) {
     try {
-      const r = await axios.get(`${API}/api/admin/enquiries/${id}`, { withCredentials: true });
+      const r = await api.get(`/admin/enquiries/${id}`);
       setViewEnquiry(r.data.enquiry);
     } catch {}
   }
